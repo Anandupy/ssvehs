@@ -5,7 +5,7 @@ const siteDir = path.resolve(__dirname, '..', '..', 'SSVEHS', 'ssvehs.com');
 const files = fs.readdirSync(siteDir).filter((f) => f.endsWith('.html'));
 
 const targetSnippet = '<div id="google_translate_element"></div>';
-const navLinkHtml = '<li class="nav-item"><a class="nav-link fw-semibold" href="/employee/login" style="color:#635bff !important;"><i class="fa fa-user-shield me-1"></i>Staff Login</a></li>\n                ';
+const navLinkHtml = '<li class="nav-item"><a class="nav-link fw-semibold" href="/employee/login" style="color:#00394f !important;"><i class="fa fa-user-shield me-1"></i>Staff Login</a></li>\n                ';
 
 let updated = 0;
 for (const file of files) {

@@ -1,27 +1,28 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --hrms-primary: #635bff;
-  --hrms-primary-hover: #5248e5;
-  --hrms-primary-soft: rgba(99, 91, 255, 0.08);
-  --hrms-bg: #f6f9fc;
+  --hrms-primary: #00394f;
+  --hrms-primary-hover: #002939;
+  --hrms-accent: #17a2b8;
+  --hrms-primary-soft: rgba(23, 162, 184, 0.10);
+  --hrms-bg: #f4f8fb;
   --hrms-surface: #ffffff;
-  --hrms-text: #1a1f36;
-  --hrms-text-secondary: #4f566b;
-  --hrms-muted: #697386;
-  --hrms-border: #e3e8ee;
+  --hrms-text: #00394f;
+  --hrms-text-secondary: #334e5e;
+  --hrms-muted: #5c7382;
+  --hrms-border: #d9e5ec;
   --hrms-success: #0d9488;
   --hrms-success-bg: #ccfbf1;
   --hrms-warning: #d97706;
   --hrms-warning-bg: #fef3c7;
   --hrms-danger: #dc2626;
   --hrms-danger-bg: #fee2e2;
-  --hrms-info: #2563eb;
-  --hrms-info-bg: #dbeafe;
+  --hrms-info: #17a2b8;
+  --hrms-info-bg: #e0f5f8;
   --hrms-radius: 12px;
   --hrms-radius-sm: 8px;
-  --hrms-shadow: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
-  --hrms-shadow-md: 0 8px 24px rgba(16, 24, 40, 0.08);
+  --hrms-shadow: 0 1px 3px rgba(0, 57, 79, 0.07), 0 1px 2px rgba(0, 57, 79, 0.04);
+  --hrms-shadow-md: 0 8px 24px rgba(0, 57, 79, 0.10);
 }
 
 * { box-sizing: border-box; }
@@ -35,8 +36,9 @@ body {
 }
 
 .hrms-navbar {
-  background: var(--hrms-surface);
-  border-bottom: 1px solid var(--hrms-border);
+  background: #00394f;
+  color: #ffffff;
+  border-bottom: 3px solid #17a2b8;
   padding: 0.75rem 1.5rem;
   position: sticky;
   top: 0;
@@ -48,23 +50,31 @@ body {
   align-items: center;
   gap: 0.85rem;
   text-decoration: none;
-  color: var(--hrms-text);
+  color: #ffffff;
+}
+
+.hrms-brand:hover {
+  color: #ffffff;
 }
 
 .hrms-brand img {
   height: 44px;
   width: auto;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 2px;
 }
 
 .hrms-brand-title {
   font-weight: 700;
   font-size: 1rem;
   line-height: 1.2;
+  color: #ffffff;
 }
 
 .hrms-brand-sub {
   font-size: 0.75rem;
-  color: var(--hrms-muted);
+  color: #bfe9f0;
 }
 
 .hrms-card {

@@ -6,3 +6,4 @@ hrms/data/*.db-wal
 hrms/data/*.db-shm
 .vercel/
 *.log
+SSVEHS-Staff-Login-Credentials.pdf

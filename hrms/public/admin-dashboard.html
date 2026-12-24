@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin HRMS Console — SSVEHS</title>
+  <link rel="icon" href="/assets/img/logo.png">
+  <link href="/assets/bootstrap-5.0.2/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/hrms-assets/css/hrms.css">
+</head>
+<body>
+  <nav class="hrms-navbar">
+    <div class="container-fluid d-flex align-items-center justify-content-between">
+      <a href="/admin/hrms" class="hrms-brand">
+        <img src="/assets/img/logo.png" alt="SSVEHS">
+        <div>
+          <div class="hrms-brand-title">SSVEHS Admin HRMS Console</div>
+          <div class="hrms-brand-sub">Shree Siddhi Vinayagar English High School</div>
+        </div>
+      </a>
+      <div class="d-flex align-items-center gap-2">
+        <a href="/" class="btn btn-light border btn-sm"><i class="fa fa-globe me-1"></i> School Site</a>
+        <button class="btn btn-outline-danger btn-sm fw-semibold" id="adminLogoutBtn">
+          <i class="fa fa-sign-out-alt me-1"></i> Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-fluid px-4 py-4">
+    <!-- Navigation Tabs -->
+    <div class="hrms-tabs mb-4">
+      <button class="hrms-tab-btn active" data-tab="dashboard"><i class="fa fa-chart-pie me-1"></i> Dashboard</button>
+      <button class="hrms-tab-btn" data-tab="employees"><i class="fa fa-users me-1"></i> Employees</button>
+      <button class="hrms-tab-btn" data-tab="attendance"><i class="fa fa-clock me-1"></i> Attendance &amp; GPS</button>
+      <button class="hrms-tab-btn" data-tab="requests"><i class="fa fa-inbox me-1"></i> Corrections &amp; Leaves <span class="badge bg-danger ms-1 d-none" id="reqCountBadge">0</span></button>
+      <button class="hrms-tab-btn" data-tab="reports"><i class="fa fa-file-export me-1"></i> Reports &amp; Exports</button>
+      <button class="hrms-tab-btn" data-tab="settings"><i class="fa fa-sliders-h me-1"></i> Rules &amp; Geofence</button>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="admin-tab">
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-xl">
+          <div class="stat-card" onclick="filterLiveByStatus('')">
+            <div class="stat-label">Total Staff</div>
+            <div class="stat-value" id="stTotal">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl">
+          <div class="stat-card" onclick="filterLiveByStatus('PRESENT')">
+            <div class="stat-label">Present Today</div>
+            <div class="stat-value text-success" id="stPresent">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl">
+          <div class="stat-card" onclick="filterLiveByStatus('ABSENT')">
+            <div class="stat-label">Absent Today</div>
+            <div class="stat-value text-danger" id="stAbsent">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl">
+          <div class="stat-card" onclick="filterLiveByStatus('LATE')">
+            <div class="stat-label">Late Arrivals</div>
+            <div class="stat-value text-warning" id="stLate">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl">
+          <div class="stat-card" onclick="filterLiveByStatus('LEAVE')">
+            <div class="stat-label">On Leave</div>
+            <div class="stat-value text-primary" id="stLeave">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl">
+          <div class="stat-card" onclick="filterLiveByStatus('PENDING')">
+            <div class="stat-label">Pending</div>
+            <div class="stat-value text-secondary" id="stPending">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl">
+          <div class="stat-card">
+            <div class="stat-label">Checked-In Now</div>
+            <div class="stat-value" style="color:var(--hrms-primary);" id="stCheckedIn">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Attendance Overview -->
+      <div class="hrms-card">
+        <div class="hrms-card-header flex-wrap">
+          <div>
+            <h6 class="fw-bold mb-0">Live Attendance Overview</h6>
+            <small class="text-muted">Monitor daily check-ins, check-outs, and geofence status</small>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <input type="date" id="liveDate" class="form-control form-control-sm" style="width:150px;">
+            <input type="text" id="liveSearch" class="form-control form-control-sm" placeholder="Search name or ID..." style="width:180px;">
+            <select id="liveDept" class="form-select form-select-sm" style="width:140px;"><option value="">All Depts</option></select>
+            <select id="liveDesig" class="form-select form-select-sm" style="width:150px;"><option value="">All Designations</option></select>
+            <select id="liveStatus" class="form-select form-select-sm" style="width:130px;">
+              <option value="">All Status</option>
+              <option value="PRESENT">Present</option>
+              <option value="LATE">Late</option>
+              <option value="HALF_DAY">Half Day</option>
+              <option value="LEAVE">Leave</option>
+              <option value="PENDING">Pending</option>
+              <option value="ABSENT">Absent</option>
+            </select>
+            <button class="btn btn-outline-success btn-sm" id="exportLiveXlsx"><i class="fa fa-file-excel me-1"></i> Export</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="hrms-table">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Employee ID</th>
+                <th>Department</th>
+                <th>Check-In</th>
+                <th>Check-Out</th>
+                <th>Hours</th>
+                <th>GPS</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="liveTableBody"></tbody>
+          </table>
+        </div>
+        <div class="hrms-card-header border-top border-bottom-0">
+          <small class="text-muted" id="livePaginationInfo">-</small>
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary" id="livePrevBtn">Prev</button>
+            <button class="btn btn-outline-secondary" id="liveNextBtn">Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EMPLOYEES -->
+    <section id="tab-employees" class="admin-tab d-none">
+      <div class="hrms-card">
+        <div class="hrms-card-header flex-wrap">
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <h6 class="fw-bold mb-0 me-2">Employee Directory</h6>
+            <input type="text" id="empSearch" class="form-control form-control-sm" placeholder="Search name, ID, phone..." style="width:200px;">
+            <select id="empDeptFilter" class="form-select form-select-sm" style="width:140px;"><option value="">All Depts</option></select>
+            <select id="empStatusFilter" class="form-select form-select-sm" style="width:130px;">
+              <option value="">All Status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm" id="btnDevCreds"><i class="fa fa-key me-1"></i> Dev Credentials</button>
+            <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#importExcelModal"><i class="fa fa-file-import me-1"></i> Import Excel</button>
+            <button class="btn btn-hrms btn-sm" data-bs-toggle="modal" data-bs-target="#addEmployeeModal"><i class="fa fa-plus me-1"></i> Add Employee</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="hrms-table">
+            <thead>
+              <tr>
+                <th>Employee ID</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Designation</th>
+                <th>Contact</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="empTableBody"></tbody>
+          </table>
+        </div>
+        <div class="hrms-card-header border-top border-bottom-0">
+          <small class="text-muted" id="empPaginationInfo">-</small>
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary" id="empPrevBtn">Prev</button>
+            <button class="btn btn-outline-secondary" id="empNextBtn">Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ATTENDANCE & GPS -->
+    <section id="tab-attendance" class="admin-tab d-none">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="hrms-card">
+            <div class="hrms-card-header"><h6 class="fw-bold mb-0">Manual Attendance / Correction</h6></div>
+            <div class="hrms-card-body">
+              <form id="manualAttForm">
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Employee</label>
+                  <select id="manEmpId" class="form-select form-select-sm" required></select>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Date</label>
+                  <input type="date" id="manDate" class="form-control form-control-sm" required>
+                </div>
+                <div class="row g-2 mb-2">
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">Check-In</label>
+                    <input type="time" id="manIn" class="form-control form-control-sm">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">Check-Out</label>
+                    <input type="time" id="manOut" class="form-control form-control-sm">
+                  </div>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Status</label>
+                  <select id="manStatus" class="form-select form-select-sm">
+                    <option value="PRESENT">PRESENT</option>
+                    <option value="LATE">LATE</option>
+                    <option value="HALF_DAY">HALF_DAY</option>
+                    <option value="ABSENT">ABSENT</option>
+                    <option value="LEAVE">LEAVE</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Mandatory Audit Reason</label>
+                  <textarea id="manReason" class="form-control form-control-sm" rows="2" required minlength="5" placeholder="Reason for manual entry/override..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-hrms btn-sm w-100">Save with Audit Trail</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="hrms-card">
+            <div class="hrms-card-header">
+              <h6 class="fw-bold mb-0">GPS Location Verification Logs</h6>
+              <select id="gpsFilter" class="form-select form-select-sm" style="width:180px;">
+                <option value="">All Verifications</option>
+                <option value="VERIFIED">Verified</option>
+                <option value="OUTSIDE_RADIUS">Outside Radius</option>
+                <option value="POOR_ACCURACY">Poor Accuracy</option>
+                <option value="FLAGGED_SUSPICIOUS">Flagged Suspicious</option>
+                <option value="PERMISSION_DENIED">Permission Denied</option>
+              </select>
+            </div>
+            <div class="table-responsive">
+              <table class="hrms-table">
+                <thead>
+                  <tr><th>Time</th><th>Employee</th><th>Action</th><th>Distance</th><th>Accuracy</th><th>Status</th></tr>
+                </thead>
+                <tbody id="gpsLogsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CORRECTIONS & LEAVES -->
+    <section id="tab-requests" class="admin-tab d-none">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="hrms-card">
+            <div class="hrms-card-header"><h6 class="fw-bold mb-0">Attendance Correction Requests</h6></div>
+            <div class="table-responsive">
+              <table class="hrms-table">
+                <thead><tr><th>Employee</th><th>Date</th><th>In/Out</th><th>Reason</th><th>Status / Action</th></tr></thead>
+                <tbody id="adminCorrBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="hrms-card">
+            <div class="hrms-card-header"><h6 class="fw-bold mb-0">Leave Requests</h6></div>
+            <div class="table-responsive">
+              <table class="hrms-table">
+                <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Reason</th><th>Status / Action</th></tr></thead>
+                <tbody id="adminLeaveBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: REPORTS & EXPORTS -->
+    <section id="tab-reports" class="admin-tab d-none">
+      <div class="hrms-card mb-4">
+        <div class="hrms-card-header"><h6 class="fw-bold mb-0">Generate &amp; Export HRMS Reports</h6></div>
+        <div class="hrms-card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Report Type</label>
+              <select id="repType" class="form-select">
+                <option value="daily">1. Daily Attendance Report</option>
+                <option value="monthly">2. Monthly Attendance Report</option>
+                <option value="individual">3. Individual Employee Report</option>
+                <option value="department">4. Department-wise Attendance</option>
+                <option value="late">5. Late Arrival Report</option>
+                <option value="absentee">6. Absentee Report</option>
+                <option value="leave">7. Leave Report</option>
+                <option value="working_hours">8. Working Hours Report</option>
+                <option value="corrections">9. Attendance Correction Report</option>
+                <option value="location">10. Location Verification Report</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold">Start Date</label>
+              <input type="date" id="repStart" class="form-control">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold">End Date</label>
+              <input type="date" id="repEnd" class="form-control">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold">Department</label>
+              <select id="repDept" class="form-select"><option value="">All</option></select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+              <button class="btn btn-hrms flex-fill" id="btnPreviewReport">Preview</button>
+              <button class="btn btn-outline-success" onclick="exportReport('xlsx')" title="Excel"><i class="fa fa-file-excel"></i></button>
+              <button class="btn btn-outline-primary" onclick="exportReport('csv')" title="CSV"><i class="fa fa-file-csv"></i></button>
+              <button class="btn btn-outline-danger" onclick="exportReport('pdf')" title="PDF"><i class="fa fa-file-pdf"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hrms-card">
+        <div class="table-responsive">
+          <table class="hrms-table" id="reportPreviewTable">
+            <thead id="reportHead"></thead>
+            <tbody id="reportBody"><tr><td class="text-center text-muted py-4">Select filters and click Preview to view report data.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: SETTINGS & RULES -->
+    <section id="tab-settings" class="admin-tab d-none">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="hrms-card mb-4">
+            <div class="hrms-card-header"><h6 class="fw-bold mb-0">School Geofence &amp; Location Settings</h6></div>
+            <div class="hrms-card-body">
+              <form id="settingsForm">
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">School Name</label>
+                  <input type="text" id="setSchoolName" class="form-control form-control-sm">
+                </div>
+                <div class="row g-2 mb-2">
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">School Latitude</label>
+                    <input type="number" step="any" id="setLat" class="form-control form-control-sm" required>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">School Longitude</label>
+                    <input type="number" step="any" id="setLng" class="form-control form-control-sm" required>
+                  </div>
+                </div>
+                <div class="row g-2 mb-2">
+                  <div class="col-4">
+                    <label class="form-label small fw-semibold">Geofence Radius (m)</label>
+                    <input type="number" id="setRadius" class="form-control form-control-sm" required>
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label small fw-semibold">Max GPS Acc (m)</label>
+                    <input type="number" id="setMaxAcc" class="form-control form-control-sm" required>
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label small fw-semibold">Reconcile Time</label>
+                    <input type="time" id="setRecon" class="form-control form-control-sm" required>
+                  </div>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Working Days</label>
+                  <div class="d-flex flex-wrap gap-2" id="workingDaysGroup"></div>
+                </div>
+                <div class="form-check form-switch mb-3">
+                  <input class="form-check-input" type="checkbox" id="setSim">
+                  <label class="form-check-label small" for="setSim">Allow Dev GPS Simulation (non-production only)</label>
+                </div>
+                <button type="submit" class="btn btn-hrms btn-sm">Save Geofence &amp; Rules</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="hrms-card">
+            <div class="hrms-card-header"><h6 class="fw-bold mb-0">Default Shift Timings</h6></div>
+            <div class="hrms-card-body">
+              <form id="shiftForm">
+                <div class="row g-2 mb-2">
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">Expected Check-In</label>
+                    <input type="time" id="shIn" class="form-control form-control-sm" required>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">Expected Check-Out</label>
+                    <input type="time" id="shOut" class="form-control form-control-sm" required>
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label small fw-semibold">Grace (min)</label>
+                    <input type="number" id="shGrace" class="form-control form-control-sm" required>
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label small fw-semibold">Half-Day (hrs)</label>
+                    <input type="number" step="0.5" id="shHalf" class="form-control form-control-sm" required>
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label small fw-semibold">Min Hrs</label>
+                    <input type="number" step="0.5" id="shMin" class="form-control form-control-sm" required>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-dark btn-sm mt-2">Update Shift</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="hrms-card mb-4">
+            <div class="hrms-card-header"><h6 class="fw-bold mb-0">School Holidays</h6></div>
+            <div class="hrms-card-body">
+              <form id="holidayForm" class="row g-2 mb-3">
+                <div class="col-5"><input type="text" id="holTitle" class="form-control form-control-sm" placeholder="Holiday title" required></div>
+                <div class="col-4"><input type="date" id="holDate" class="form-control form-control-sm" required></div>
+                <div class="col-3"><button type="submit" class="btn btn-hrms btn-sm w-100">Add</button></div>
+              </form>
+              <div class="table-responsive" style="max-height:200px; overflow-y:auto;">
+                <table class="hrms-table">
+                  <thead><tr><th>Date</th><th>Holiday</th><th></th></tr></thead>
+                  <tbody id="holidaysBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="hrms-card">
+            <div class="hrms-card-header"><h6 class="fw-bold mb-0">Recent Audit Trail</h6></div>
+            <div class="table-responsive" style="max-height:260px; overflow-y:auto;">
+              <table class="hrms-table">
+                <thead><tr><th>Time</th><th>Action</th><th>Entity</th><th>Reason</th></tr></thead>
+                <tbody id="auditLogsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modals -->
+  <div class="modal fade" id="addEmployeeModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" id="addEmpForm">
+        <div class="modal-header"><h6 class="modal-title fw-bold">Add New Employee</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body row g-2">
+          <div class="col-6"><label class="form-label small">Employee ID *</label><input type="text" id="newEmpCode" class="form-control form-control-sm" required></div>
+          <div class="col-6"><label class="form-label small">Full Name *</label><input type="text" id="newEmpName" class="form-control form-control-sm" required></div>
+          <div class="col-6"><label class="form-label small">Department</label><select id="newEmpDept" class="form-select form-select-sm"></select></div>
+          <div class="col-6"><label class="form-label small">Designation</label><select id="newEmpDesig" class="form-select form-select-sm"></select></div>
+          <div class="col-6"><label class="form-label small">Contact / Reg.No</label><input type="text" id="newEmpPhone" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="form-label small">Email</label><input type="email" id="newEmpEmail" class="form-control form-control-sm"></div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn btn-hrms btn-sm">Create Employee &amp; Credentials</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal fade" id="importExcelModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" id="importExcelForm">
+        <div class="modal-header"><h6 class="modal-title fw-bold">Import Staff from Excel (.xlsx / .csv)</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <input type="file" id="excelFileInput" class="form-control mb-2" accept=".xlsx,.xls,.csv" required>
+          <div class="form-check small">
+            <input class="form-check-input" type="checkbox" id="overwriteCheck">
+            <label class="form-check-label" for="overwriteCheck">Overwrite existing matching records (authorized update)</label>
+          </div>
+          <pre id="importResultBox" class="bg-light p-2 rounded small mt-3 d-none" style="max-height:200px; overflow:auto;"></pre>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn btn-hrms btn-sm">Run Import</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal fade" id="empProfileModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header"><h6 class="modal-title fw-bold" id="profModalTitle">Employee Profile</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body" id="profModalBody">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hrms-toast-container" id="toastContainer"></div>
+  <script src="/assets/bootstrap-5.0.2/js/bootstrap.bundle.min.js"></script>
+  <script src="/hrms-assets/js/admin-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+@media (max-width: 768px) {
+  .navbar-brand.alignment.d-flex.mx-auto.container {
+    justify-content: center !important;
+  }
+
+  .school_header h1,
+  h5 {
+    text-align: center;
+  }
+  .white-sec {
+    padding: 2rem;
+  }
+  ul.navbar-nav.me-auto {
+    margin-top: 2rem !important;
+  }
+  .container.wrap {
+    padding: 0 !important;
+  }
+  .custom-enroll-step-I:before,
+  .custom-enroll-step-III:before,
+  .custom-enroll-step-II:before,
+  .custom-enroll-step-I:after,
+  .custom-enroll-step-III:after,
+  .custom-enroll-step-II:after {
+    position: unset;
+    border: 0;
+  }
+  .elementor {
+    padding: 0 !important;
+  }
+}
+
+@media all and (min-width: 992px) {
+  .navbar .nav-item .dropdown-menu {
+    display: none;
+  }
+
+  .navbar .nav-item:hover .nav-link {
+  }
+
+  .navbar .nav-item:hover .dropdown-menu {
+    display: block;
+  }
+
+  .navbar .nav-item .dropdown-menu {
+    margin-top: 0;
+  }
+}

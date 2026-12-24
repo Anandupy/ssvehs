@@ -1,0 +1,226 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  /* Colors */
+  --primary: #635bff;      /* Stripe Blurple */
+  --primary-hover: #544ada;
+  --secondary: #f6f9fc;
+  --accent: #00d4ff;
+  
+  --bg-body: #f6f9fc;
+  --bg-surface: #ffffff;
+  
+  --text-primary: #1a1f36;
+  --text-secondary: #4f566b;
+  --text-muted: #697386;
+  
+  --border-color: #e3e8ee;
+  --border-radius: 12px;
+  --border-radius-sm: 8px;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  
+  /* Transitions */
+  --transition-fast: 0.15s ease-in-out;
+  --transition-normal: 0.25s ease-in-out;
+}
+
+/* Base Overrides */
+body {
+  font-family: 'Inter', sans-serif !important;
+  background-color: var(--bg-body) !important;
+  color: var(--text-primary);
+}
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+/* Navbar / Header Overrides (Without breaking grid) */
+.bg-light-blue, .bg-dark-blue {
+  background-color: var(--bg-surface) !important;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.school_header h1 {
+  color: var(--text-primary) !important;
+}
+.school_header h5 {
+  color: var(--text-muted) !important;
+}
+
+.navbar-light .navbar-nav .nav-link {
+  color: var(--text-secondary) !important;
+  font-weight: 500;
+  border-radius: var(--border-radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.navbar-light .navbar-nav .nav-link:hover,
+.navbar-light .navbar-nav .nav-link.active {
+  color: var(--primary) !important;
+  background-color: rgba(99, 91, 255, 0.05);
+}
+
+/* Sections & Cards */
+.white-sec {
+  background-color: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-normal), transform var(--transition-normal);
+  padding: 2rem !important; /* Kept from original, but standardized */
+  margin-bottom: 2rem;
+}
+
+.white-sec:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.white-sec h1 {
+  color: var(--text-primary) !important;
+  border-bottom: 3px solid var(--primary) !important;
+  text-decoration: none !important;
+}
+
+/* Team / Cards Overrides */
+.team-item {
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.team-item:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+}
+
+.team-item .team-text {
+  background: var(--bg-surface) !important;
+  border: none !important;
+  padding: 1.5rem !important;
+  color: var(--text-primary) !important;
+}
+
+.team-item .team-text h4 {
+  color: var(--text-primary) !important;
+}
+
+.team-item .team-text i {
+  color: var(--text-muted) !important;
+}
+
+/* Buttons */
+.btn-primary, .btn-info {
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: white !important;
+  border-radius: var(--border-radius-sm) !important;
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-fast);
+}
+
+.btn-primary:hover, .btn-info:hover {
+  background-color: var(--primary-hover) !important;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Form Controls */
+.form-control, .form-select {
+  border-radius: var(--border-radius-sm) !important;
+  border: 1px solid var(--border-color) !important;
+  padding: 0.75rem 1rem !important;
+  transition: all var(--transition-fast) !important;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.2) !important;
+}
+
+/* Footer Override */
+.container-fluid.bg-dark-blue.text-white {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-secondary) !important;
+  border-top: 1px solid var(--border-color);
+}
+
+.container-fluid.bg-dark-blue.text-white h3,
+.container-fluid.bg-dark-blue.text-white h4,
+.container-fluid.bg-dark-blue.text-white h5 {
+  color: var(--text-primary) !important;
+}
+
+.container-fluid.bg-dark-blue.text-white a {
+  color: var(--text-secondary) !important;
+}
+.container-fluid.bg-dark-blue.text-white a:hover {
+  color: var(--primary) !important;
+}
+
+/* ----- NEW SAAS EFFECTS & GRADIENTS ----- */
+/* Gradient Text for Main Header */
+.school_header h1 {
+  background: linear-gradient(90deg, var(--primary), var(--accent)) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  display: inline-block !important;
+}
+
+/* Enhanced Gradient Buttons with Ripple/Pulse */
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%) !important;
+  border: none !important;
+  color: white !important;
+  box-shadow: 0 4px 15px rgba(99, 91, 255, 0.4) !important;
+  transition: all 0.3s ease !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px) scale(1.02) !important;
+  box-shadow: 0 8px 25px rgba(99, 91, 255, 0.6) !important;
+}
+
+/* Card Hover Enhancements */
+.white-sec:hover {
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08) !important;
+  border-color: rgba(99, 91, 255, 0.2) !important;
+}
+
+.team-item {
+  position: relative;
+  overflow: hidden;
+}
+.team-item::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  box-shadow: inset 0 0 0 2px transparent;
+  transition: box-shadow 0.3s ease;
+  pointer-events: none;
+  border-radius: var(--border-radius);
+}
+.team-item:hover::after {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+/* Subtle Navbar Glassmorphism Enhancement */
+.navbar-custom, .bg-light-blue, .bg-dark-blue {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}

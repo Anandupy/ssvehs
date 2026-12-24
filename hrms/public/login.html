@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff & Admin Login — SSVEHS HRMS</title>
+  <link rel="icon" href="/assets/img/logo.png">
+  <link href="/assets/bootstrap-5.0.2/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/hrms-assets/css/hrms.css">
+</head>
+<body>
+  <div class="min-vh-100 d-flex flex-column justify-content-center align-items-center p-3">
+    <div class="w-100" style="max-width: 440px;">
+      <div class="text-center mb-4">
+        <a href="/" class="d-inline-block text-decoration-none">
+          <img src="/assets/img/logo.png" alt="SSVEHS Logo" style="height: 76px;">
+        </a>
+        <h4 class="mt-3 mb-1 fw-bold">Shree Siddhi Vinayagar English High School</h4>
+        <p class="text-muted small mb-0">Human Resource &amp; Attendance Management System</p>
+      </div>
+
+      <div class="hrms-card">
+        <div class="hrms-card-body p-4">
+          <div id="loginView">
+            <h5 class="fw-bold mb-1">Sign in to HRMS Portal</h5>
+            <p class="text-muted small mb-4">Enter your Employee ID / Username and password.</p>
+
+            <div id="loginAlert" class="alert alert-danger d-none small py-2" role="alert"></div>
+
+            <form id="loginForm">
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Employee ID / Username</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-white"><i class="fa fa-id-badge text-muted"></i></span>
+                  <input type="text" id="username" class="form-control" placeholder="e.g. 27583/96 or ADMIN_SSVEHS" required autocomplete="username">
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Password</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-white"><i class="fa fa-lock text-muted"></i></span>
+                  <input type="password" id="password" class="form-control" placeholder="Enter password" required autocomplete="current-password">
+                  <button type="button" class="btn btn-outline-secondary" id="togglePwd" tabindex="-1">
+                    <i class="fa fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" id="loginBtn" class="btn btn-hrms w-100 py-2 mt-2">
+                <span class="spinner-border spinner-border-sm d-none me-2" id="loginSpinner"></span>
+                Sign In
+              </button>
+            </form>
+          </div>
+
+          <!-- Force First-Time Password Change View -->
+          <div id="changePwdView" class="d-none">
+            <div class="alert alert-warning small py-2">
+              <i class="fa fa-shield-alt me-1"></i>
+              <strong>Password Change Required:</strong> Please set a new personal password before continuing.
+            </div>
+
+            <div id="pwdAlert" class="alert alert-danger d-none small py-2"></div>
+
+            <form id="forcePwdForm">
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">New Password (min 8 characters)</label>
+                <input type="password" id="newPassword" class="form-control" required minlength="8">
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Confirm New Password</label>
+                <input type="password" id="confirmPassword" class="form-control" required minlength="8">
+              </div>
+              <button type="submit" id="pwdBtn" class="btn btn-hrms w-100 py-2">
+                Update Password &amp; Continue
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-3">
+        <a href="/" class="text-muted small text-decoration-none">
+          <i class="fa fa-arrow-left me-1"></i> Back to School Website
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let pendingCurrentPassword = '';
+    let pendingRole = 'EMPLOYEE';
+
+    document.getElementById('togglePwd').addEventListener('click', () => {
+      const inp = document.getElementById('password');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById('loginAlert');
+      const btn = document.getElementById('loginBtn');
+      const spinner = document.getElementById('loginSpinner');
+      alertBox.classList.add('d-none');
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      btn.disabled = true;
+      spinner.classList.remove('d-none');
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Login failed.');
+        }
+
+        if (data.user.mustChangePassword) {
+          pendingCurrentPassword = password;
+          pendingRole = data.user.role;
+          document.getElementById('loginView').classList.add('d-none');
+          document.getElementById('changePwdView').classList.remove('d-none');
+        } else {
+          window.location.href = data.user.role === 'ADMIN' ? '/admin/hrms' : '/employee/dashboard';
+        }
+      } catch (err) {
+        alertBox.textContent = err.message;
+        alertBox.classList.remove('d-none');
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add('d-none');
+      }
+    });
+
+    document.getElementById('forcePwdForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pwdAlert = document.getElementById('pwdAlert');
+      pwdAlert.classList.add('d-none');
+
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      if (newPassword !== confirmPassword) {
+        pwdAlert.textContent = 'Passwords do not match.';
+        pwdAlert.classList.remove('d-none');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/change-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ currentPassword: pendingCurrentPassword, newPassword })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to update password.');
+        window.location.href = pendingRole === 'ADMIN' ? '/admin/hrms' : '/employee/dashboard';
+      } catch (err) {
+        pwdAlert.textContent = err.message;
+        pwdAlert.classList.remove('d-none');
+      }
+    });
+  </script>
+</body>
+</html>

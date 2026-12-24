@@ -1,0 +1,8 @@
+node_modules/
+.env
+hrms/data/dev-credentials.json
+hrms/data/uploads/
+hrms/data/*.db-wal
+hrms/data/*.db-shm
+.vercel/
+*.log

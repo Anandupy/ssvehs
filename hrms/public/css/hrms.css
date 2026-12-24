@@ -1,0 +1,312 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --hrms-primary: #635bff;
+  --hrms-primary-hover: #5248e5;
+  --hrms-primary-soft: rgba(99, 91, 255, 0.08);
+  --hrms-bg: #f6f9fc;
+  --hrms-surface: #ffffff;
+  --hrms-text: #1a1f36;
+  --hrms-text-secondary: #4f566b;
+  --hrms-muted: #697386;
+  --hrms-border: #e3e8ee;
+  --hrms-success: #0d9488;
+  --hrms-success-bg: #ccfbf1;
+  --hrms-warning: #d97706;
+  --hrms-warning-bg: #fef3c7;
+  --hrms-danger: #dc2626;
+  --hrms-danger-bg: #fee2e2;
+  --hrms-info: #2563eb;
+  --hrms-info-bg: #dbeafe;
+  --hrms-radius: 12px;
+  --hrms-radius-sm: 8px;
+  --hrms-shadow: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --hrms-shadow-md: 0 8px 24px rgba(16, 24, 40, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--hrms-bg);
+  color: var(--hrms-text);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hrms-navbar {
+  background: var(--hrms-surface);
+  border-bottom: 1px solid var(--hrms-border);
+  padding: 0.75rem 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.hrms-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-decoration: none;
+  color: var(--hrms-text);
+}
+
+.hrms-brand img {
+  height: 44px;
+  width: auto;
+}
+
+.hrms-brand-title {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.hrms-brand-sub {
+  font-size: 0.75rem;
+  color: var(--hrms-muted);
+}
+
+.hrms-card {
+  background: var(--hrms-surface);
+  border: 1px solid var(--hrms-border);
+  border-radius: var(--hrms-radius);
+  box-shadow: var(--hrms-shadow);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.hrms-card-header {
+  padding: 1.1rem 1.35rem;
+  border-bottom: 1px solid var(--hrms-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hrms-card-body {
+  padding: 1.35rem;
+}
+
+.stat-card {
+  background: var(--hrms-surface);
+  border: 1px solid var(--hrms-border);
+  border-radius: var(--hrms-radius);
+  padding: 1.2rem 1.25rem;
+  box-shadow: var(--hrms-shadow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--hrms-shadow-md);
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--hrms-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--hrms-text);
+  margin-top: 0.35rem;
+}
+
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+.btn-hrms {
+  background: var(--hrms-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--hrms-radius-sm);
+  font-weight: 600;
+  padding: 0.6rem 1.15rem;
+  transition: all 0.15s ease;
+}
+
+.btn-hrms:hover:not(:disabled) {
+  background: var(--hrms-primary-hover);
+  color: #fff;
+}
+
+.btn-hrms:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-PRESENT, .badge-APPROVED, .badge-VERIFIED { background: var(--hrms-success-bg); color: #0f766e; }
+.badge-LATE, .badge-PENDING { background: var(--hrms-warning-bg); color: #b45309; }
+.badge-ABSENT, .badge-REJECTED, .badge-OUTSIDE_RADIUS, .badge-FLAGGED_SUSPICIOUS { background: var(--hrms-danger-bg); color: #b91c1c; }
+.badge-HALF_DAY, .badge-POOR_ACCURACY { background: #ffedd5; color: #c2410c; }
+.badge-LEAVE, .badge-HOLIDAY { background: var(--hrms-info-bg); color: #1d4ed8; }
+.badge-WEEKLY_OFF, .badge-CANCELLED, .badge-UPCOMING { background: #f1f5f9; color: #475569; }
+
+/* Navigation Tabs */
+.hrms-tabs {
+  display: flex;
+  gap: 0.35rem;
+  border-bottom: 1px solid var(--hrms-border);
+  overflow-x: auto;
+  padding-bottom: 0;
+}
+
+.hrms-tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.75rem 1.1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--hrms-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.hrms-tab-btn:hover { color: var(--hrms-text); }
+.hrms-tab-btn.active {
+  color: var(--hrms-primary);
+  border-bottom-color: var(--hrms-primary);
+}
+
+/* Monthly Calendar Grid */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.calendar-weekday {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--hrms-muted);
+  padding: 0.4rem 0;
+  text-transform: uppercase;
+}
+
+.calendar-cell {
+  border: 1px solid var(--hrms-border);
+  border-radius: 10px;
+  padding: 0.55rem;
+  min-height: 74px;
+  background: var(--hrms-surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 0.78rem;
+}
+
+.calendar-cell.empty {
+  background: transparent;
+  border-color: transparent;
+}
+
+.calendar-cell-day {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.calendar-cell-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.15rem 0.4rem;
+  border-radius: 6px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Data Tables */
+.hrms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.hrms-table th {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--hrms-muted);
+  background: #f8fafc;
+  border-bottom: 1px solid var(--hrms-border);
+}
+
+.hrms-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--hrms-border);
+  vertical-align: middle;
+}
+
+.hrms-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* Toast Notification */
+.hrms-toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 400px;
+}
+
+.hrms-toast {
+  background: #1a1f36;
+  color: #fff;
+  padding: 0.85rem 1.15rem;
+  border-radius: 10px;
+  box-shadow: var(--hrms-shadow-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  animation: slideIn 0.2s ease;
+}
+
+.hrms-toast.success { border-left: 4px solid #10b981; }
+.hrms-toast.error { border-left: 4px solid #ef4444; }
+.hrms-toast.warning { border-left: 4px solid #f59e0b; }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+  .calendar-cell { min-height: 58px; padding: 0.35rem; }
+  .hrms-navbar { padding: 0.65rem 1rem; }
+}

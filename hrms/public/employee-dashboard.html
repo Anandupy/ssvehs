@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Portal — SSVEHS HRMS</title>
+  <link rel="icon" href="/assets/img/logo.png">
+  <link href="/assets/bootstrap-5.0.2/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/hrms-assets/css/hrms.css">
+</head>
+<body>
+  <!-- Header -->
+  <nav class="hrms-navbar">
+    <div class="container-fluid d-flex align-items-center justify-content-between">
+      <a href="/employee/dashboard" class="hrms-brand">
+        <img src="/assets/img/logo.png" alt="SSVEHS">
+        <div>
+          <div class="hrms-brand-title">Shree Siddhi Vinayagar English High School</div>
+          <div class="hrms-brand-sub">Employee Self-Service HRMS</div>
+        </div>
+      </a>
+
+      <div class="d-flex align-items-center gap-3">
+        <!-- Notifications -->
+        <div class="dropdown">
+          <button class="btn btn-light border position-relative" data-bs-toggle="dropdown" id="notifBtn">
+            <i class="fa fa-bell"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notifBadge">0</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end p-2 shadow-lg" style="width: 320px; max-height: 360px; overflow-y: auto;" id="notifList">
+            <div class="text-muted small text-center py-3">No notifications</div>
+          </div>
+        </div>
+
+        <!-- Employee Profile Pill -->
+        <div class="d-none d-md-flex align-items-center gap-2 border rounded-pill px-3 py-1 bg-light">
+          <i class="fa fa-user-circle text-primary"></i>
+          <div class="small lh-sm">
+            <div class="fw-bold" id="navEmpName">Loading...</div>
+            <div class="text-muted" style="font-size: 0.72rem;">ID: <span id="navEmpId">-</span></div>
+          </div>
+        </div>
+
+        <button class="btn btn-outline-danger btn-sm fw-semibold" id="logoutBtn">
+          <i class="fa fa-sign-out-alt me-1"></i> Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <!-- Welcome Banner -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+      <div>
+        <h3 class="fw-bold mb-1" id="greetingText">Good Morning</h3>
+        <p class="text-muted mb-0 small">
+          <span id="empDeptDesig">-</span> &bull; Expected Shift: <span id="shiftTiming">08:00 - 14:00</span>
+        </p>
+      </div>
+      <div class="text-md-end">
+        <div class="fw-bold fs-5" id="liveClock">--:--:--</div>
+        <div class="text-muted small" id="liveDate">Loading date...</div>
+      </div>
+    </div>
+
+    <!-- Primary Tabs -->
+    <div class="hrms-tabs mb-4">
+      <button class="hrms-tab-btn active" data-tab="overview"><i class="fa fa-home me-1"></i> Overview</button>
+      <button class="hrms-tab-btn" data-tab="calendar"><i class="fa fa-calendar-alt me-1"></i> Attendance Calendar</button>
+      <button class="hrms-tab-btn" data-tab="corrections"><i class="fa fa-edit me-1"></i> Correction Requests</button>
+      <button class="hrms-tab-btn" data-tab="leaves"><i class="fa fa-plane-departure me-1"></i> Leave Management</button>
+      <button class="hrms-tab-btn" data-tab="profile"><i class="fa fa-user-cog me-1"></i> Profile &amp; Security</button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-pane-custom">
+      <div class="row g-4 mb-4">
+        <!-- Attendance Check-In/Out Card -->
+        <div class="col-lg-6">
+          <div class="hrms-card h-100">
+            <div class="hrms-card-header">
+              <div>
+                <h6 class="fw-bold mb-0">Today's Attendance</h6>
+                <small class="text-muted" id="attTodayDate">-</small>
+              </div>
+              <span class="badge-status badge-PENDING" id="attStatusBadge">NOT MARKED</span>
+            </div>
+            <div class="hrms-card-body">
+              <div class="row g-3 mb-3">
+                <div class="col-4">
+                  <div class="p-2 rounded bg-light border text-center">
+                    <div class="text-muted small">Check-In</div>
+                    <div class="fw-bold fs-6 mt-1" id="attCheckIn">--:--</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-2 rounded bg-light border text-center">
+                    <div class="text-muted small">Check-Out</div>
+                    <div class="fw-bold fs-6 mt-1" id="attCheckOut">--:--</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-2 rounded bg-light border text-center">
+                    <div class="text-muted small">Working Hrs</div>
+                    <div class="fw-bold fs-6 mt-1" id="attHours">0.00</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded border bg-light mb-3 small" id="locationStatusBox">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <span class="fw-semibold"><i class="fa fa-map-marker-alt text-primary me-1"></i> Geofence Verification</span>
+                  <span class="badge bg-secondary" id="locBadge">20m Radius Required</span>
+                </div>
+                <div class="text-muted" id="locDetailText">
+                  Location is requested only when you click Check-In or Check-Out to verify you are within 20 metres of the school campus. No background tracking is performed.
+                </div>
+              </div>
+
+              <div id="geoAlert" class="alert d-none small py-2 mb-3"></div>
+
+              <div class="d-flex gap-2">
+                <button class="btn btn-hrms flex-fill py-2" id="btnCheckIn">
+                  <i class="fa fa-sign-in-alt me-1"></i> CHECK IN
+                </button>
+                <button class="btn btn-dark flex-fill py-2" id="btnCheckOut" disabled>
+                  <i class="fa fa-sign-out-alt me-1"></i> CHECK OUT
+                </button>
+              </div>
+
+              <!-- Dev-only GPS Simulator (hidden in production) -->
+              <div class="mt-3 pt-3 border-top d-none" id="devGpsPanel">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <span class="small fw-semibold text-warning"><i class="fa fa-flask me-1"></i> Dev Environment GPS Simulator</span>
+                  <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" id="useSimGps">
+                    <label class="form-check-label small" for="useSimGps">Enable</label>
+                  </div>
+                </div>
+                <div class="row g-2" id="simInputs" style="display:none;">
+                  <div class="col-4">
+                    <input type="number" step="any" class="form-control form-control-sm" id="simLat" placeholder="Lat" value="19.113645">
+                  </div>
+                  <div class="col-4">
+                    <input type="number" step="any" class="form-control form-control-sm" id="simLng" placeholder="Lng" value="72.934721">
+                  </div>
+                  <div class="col-4">
+                    <input type="number" step="any" class="form-control form-control-sm" id="simAcc" placeholder="Acc (m)" value="8">
+                  </div>
+                  <div class="col-12 d-flex gap-1">
+                    <button type="button" class="btn btn-outline-success btn-sm flex-fill" id="presetInside">Inside (5m)</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm flex-fill" id="presetOutside">Outside (150m)</button>
+                    <button type="button" class="btn btn-outline-warning btn-sm flex-fill" id="presetPoorAcc">Poor GPS (120m)</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Summary Card -->
+        <div class="col-lg-6">
+          <div class="hrms-card h-100">
+            <div class="hrms-card-header">
+              <h6 class="fw-bold mb-0">Monthly Attendance Summary</h6>
+              <span class="text-muted small" id="summaryMonthLabel">-</span>
+            </div>
+            <div class="hrms-card-body">
+              <div class="row g-3">
+                <div class="col-6 col-sm-4">
+                  <div class="p-3 rounded border text-center">
+                    <div class="stat-label">Present</div>
+                    <div class="fs-3 fw-bold text-success" id="sumPresent">0</div>
+                  </div>
+                </div>
+                <div class="col-6 col-sm-4">
+                  <div class="p-3 rounded border text-center">
+                    <div class="stat-label">Absent</div>
+                    <div class="fs-3 fw-bold text-danger" id="sumAbsent">0</div>
+                  </div>
+                </div>
+                <div class="col-6 col-sm-4">
+                  <div class="p-3 rounded border text-center">
+                    <div class="stat-label">Late</div>
+                    <div class="fs-3 fw-bold text-warning" id="sumLate">0</div>
+                  </div>
+                </div>
+                <div class="col-6 col-sm-4">
+                  <div class="p-3 rounded border text-center">
+                    <div class="stat-label">Half Days</div>
+                    <div class="fs-3 fw-bold" style="color:#c2410c;" id="sumHalf">0</div>
+                  </div>
+                </div>
+                <div class="col-6 col-sm-4">
+                  <div class="p-3 rounded border text-center">
+                    <div class="stat-label">Leaves</div>
+                    <div class="fs-3 fw-bold text-primary" id="sumLeave">0</div>
+                  </div>
+                </div>
+                <div class="col-6 col-sm-4">
+                  <div class="p-3 rounded border text-center">
+                    <div class="stat-label">Total Hours</div>
+                    <div class="fs-3 fw-bold text-dark" id="sumHours">0</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="hrms-card">
+        <div class="hrms-card-header">
+          <h6 class="fw-bold mb-0">Recent Attendance Activity</h6>
+        </div>
+        <div class="table-responsive">
+          <table class="hrms-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Check-In</th>
+                <th>Check-Out</th>
+                <th>Working Hours</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentActivityBody">
+              <tr><td colspan="5" class="text-center text-muted py-4">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ATTENDANCE CALENDAR -->
+    <section id="tab-calendar" class="tab-pane-custom d-none">
+      <div class="hrms-card">
+        <div class="hrms-card-header flex-wrap">
+          <div>
+            <h6 class="fw-bold mb-0">Monthly Attendance Calendar</h6>
+            <small class="text-muted">Select a month to view your attendance history</small>
+          </div>
+          <input type="month" id="calendarMonthPicker" class="form-control form-control-sm" style="width: 180px;">
+        </div>
+        <div class="hrms-card-body">
+          <div class="d-flex flex-wrap gap-2 mb-3 small">
+            <span class="badge-status badge-PRESENT">Present</span>
+            <span class="badge-status badge-LATE">Late</span>
+            <span class="badge-status badge-HALF_DAY">Half Day</span>
+            <span class="badge-status badge-ABSENT">Absent</span>
+            <span class="badge-status badge-LEAVE">Leave</span>
+            <span class="badge-status badge-HOLIDAY">Holiday</span>
+            <span class="badge-status badge-WEEKLY_OFF">Weekly Off</span>
+          </div>
+          <div class="calendar-grid mb-2">
+            <div class="calendar-weekday">Sun</div>
+            <div class="calendar-weekday">Mon</div>
+            <div class="calendar-weekday">Tue</div>
+            <div class="calendar-weekday">Wed</div>
+            <div class="calendar-weekday">Thu</div>
+            <div class="calendar-weekday">Fri</div>
+            <div class="calendar-weekday">Sat</div>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CORRECTION REQUESTS -->
+    <section id="tab-corrections" class="tab-pane-custom d-none">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="hrms-card">
+            <div class="hrms-card-header"><h6 class="fw-bold mb-0">Request Attendance Correction</h6></div>
+            <div class="hrms-card-body">
+              <form id="correctionForm">
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Date</label>
+                  <input type="date" id="corrDate" class="form-control" required>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">Check-In</label>
+                    <input type="time" id="corrIn" class="form-control">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">Check-Out</label>
+                    <input type="time" id="corrOut" class="form-control">
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Reason</label>
+                  <textarea id="corrReason" class="form-control" rows="3" placeholder="Explain why correction is needed..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-hrms w-100">Submit Request</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="hrms-card">
+            <div class="hrms-card-header"><h6 class="fw-bold mb-0">My Correction Requests</h6></div>
+            <div class="table-responsive">
+              <table class="hrms-table">
+                <thead>
+                  <tr><th>Date</th><th>Requested In/Out</th><th>Reason</th><th>Status</th><th>Admin Notes</th></tr>
+                </thead>
+                <tbody id="correctionsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LEAVE MANAGEMENT -->
+    <section id="tab-leaves" class="tab-pane-custom d-none">
+      <div class="row g-3 mb-4" id="leaveBalancesRow"></div>
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="hrms-card">
+            <div class="hrms-card-header"><h6 class="fw-bold mb-0">Apply for Leave</h6></div>
+            <div class="hrms-card-body">
+              <form id="leaveForm">
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Leave Type</label>
+                  <select id="leaveTypeSelect" class="form-select" required></select>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">Start Date</label>
+                    <input type="date" id="leaveStart" class="form-control" required>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">End Date</label>
+                    <input type="date" id="leaveEnd" class="form-control" required>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Reason</label>
+                  <textarea id="leaveReason" class="form-control" rows="3" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-hrms w-100">Submit Leave Request</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="hrms-card">
+            <div class="hrms-card-header"><h6 class="fw-bold mb-0">Leave History</h6></div>
+            <div class="table-responsive">
+              <table class="hrms-table">
+                <thead>
+                  <tr><th>Type</th><th>Dates</th><th>Days</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody id="leavesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PROFILE & SECURITY -->
+    <section id="tab-profile" class="tab-pane-custom d-none">
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="hrms-card">
+            <div class="hrms-card-header"><h6 class="fw-bold mb-0">Employee Profile</h6></div>
+            <div class="hrms-card-body">
+              <form id="profileForm">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Full Name</label>
+                    <input type="text" id="profName" class="form-control" disabled>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Employee ID</label>
+                    <input type="text" id="profCode" class="form-control" disabled>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Department</label>
+                    <input type="text" id="profDept" class="form-control" disabled>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Designation</label>
+                    <input type="text" id="profDesig" class="form-control" disabled>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Primary Contact (Reg.No)</label>
+                    <input type="text" id="profRegNo" class="form-control" disabled>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Alternate Contact</label>
+                    <input type="text" id="profAltContact" class="form-control">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Email Address</label>
+                    <input type="email" id="profEmail" class="form-control">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Blood Group</label>
+                    <input type="text" id="profBlood" class="form-control">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small fw-semibold">Qualification</label>
+                    <input type="text" id="profQual" class="form-control">
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-hrms mt-3">Save Profile Changes</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="hrms-card">
+            <div class="hrms-card-header"><h6 class="fw-bold mb-0">Change Password</h6></div>
+            <div class="hrms-card-body">
+              <form id="changePwdForm">
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Current Password</label>
+                  <input type="password" id="currPwd" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">New Password (min 8 chars)</label>
+                  <input type="password" id="newPwd" class="form-control" minlength="8" required>
+                </div>
+                <button type="submit" class="btn btn-dark w-100">Update Password</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="hrms-toast-container" id="toastContainer"></div>
+
+  <script src="/assets/bootstrap-5.0.2/js/bootstrap.bundle.min.js"></script>
+  <script src="/hrms-assets/js/employee-dashboard.js"></script>
+</body>
+</html>
